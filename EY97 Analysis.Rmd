@@ -1,0 +1,208 @@
+---
+title: "EY97 Analysis"
+author: "Emily Yang"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(dplyr)
+library(readxl)
+library(ggplot2)
+library(ggpubr)
+
+df <- read_excel("~/Documents/Experiments/3.11.26 EY97 GFP.xlsx", 
+    sheet = "Sheet1")
+
+```
+
+```{r}
+
+newdf<- df %>%
+  group_by(ID) %>%
+  summarize(across(A1:G11, max)) 
+
+newdf1<- newdf %>%
+  slice(seq(from = 1, to = n(), by = 2))
+newdf2 <- newdf %>%
+  slice(seq(from = 2, to = n(), by = 2))
+
+min <-c(0,18.5,37,55.5,74,92.5,111,129.5,148,166.5,185,203.5,222,240.5,259,277.5,296,314.5,333,351.5,370,388.5,407,425.5,444,462.5,481,499.5,518,536.5,555,573.5,592,610.5,629,647.5,666,684.5,703,721.5,740,758.5,777,795.5,814,832.5,851,869.5,888,906.5,925,943.5,962,980.5,999,1017.5,1036,1054.5) 
+
+i <- cbind(newdf1,min)
+j <- cbind(newdf2,min)
+```
+
+```{r Lum}
+
+p <- ggplot(i, aes(x=min)) + 
+  geom_line(aes(y = A1),color="steelblue") + 
+  geom_line(aes(y = A3),color="steelblue") + 
+  geom_line(aes(y = A5),color="steelblue") + 
+  geom_line(aes(y = C1),color="steelblue") + 
+  geom_line(aes(y = C3),color="steelblue") + 
+  geom_line(aes(y = C5),color="steelblue") + 
+  geom_line(aes(y = E1),color="steelblue") + 
+  geom_line(aes(y = E3),color="steelblue") +
+  geom_line(aes(y = E5),color="black") + 
+  geom_line(aes(y = G1),color="steelblue") + 
+  geom_line(aes(y = G3),color="steelblue") + 
+  geom_line(aes(y = G5),color="black") + 
+  #geom_line(aes(y = A11), color="black") + 
+  #geom_line(aes(y = C11), color="black") +
+  #geom_line(aes(y = E11), color="black") + 
+  #geom_line(aes(y = G11), color="black") + 
+  labs(title="EY97 Female Lum",
+        x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+#ggsave("EY97 FLum.png")
+
+p <- ggplot(i, aes(x=min)) +  
+  geom_line(aes(y = A7), color="steelblue") + 
+  geom_line(aes(y = A9),color="steelblue") + 
+  geom_line(aes(y = A11), color="steelblue") + 
+  geom_line(aes(y = C7), color="steelblue") +
+  geom_line(aes(y = C9),color="steelblue") + 
+  geom_line(aes(y = C11), color="black") + 
+  geom_line(aes(y = E7),color="red") + 
+  geom_line(aes(y = E9),color="steelblue") + 
+  geom_line(aes(y = E11), color="black") + 
+  geom_line(aes(y = G7),color="steelblue") +
+  geom_line(aes(y = G9),color="steelblue") +
+  geom_line(aes(y = G11),color="black") +
+labs(title="EY97 Male Lum",
+        x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+
+#ggsave("EY97 MLum.png")
+```
+
+```{r Fluor}
+
+p <- ggplot(j, aes(x=min)) + 
+  geom_line(aes(y = A1),color="steelblue") + 
+  geom_line(aes(y = A3),color="steelblue") + 
+  geom_line(aes(y = A5),color="steelblue") + 
+  geom_line(aes(y = C1),color="steelblue") + 
+  geom_line(aes(y = C3),color="steelblue") + 
+  geom_line(aes(y = C5),color="steelblue") + 
+  geom_line(aes(y = E1),color="steelblue") + 
+  geom_line(aes(y = E3),color="steelblue") +
+  geom_line(aes(y = E5),color="black") + 
+  geom_line(aes(y = G1),color="steelblue") + 
+  geom_line(aes(y = G3),color="steelblue") + 
+  geom_line(aes(y = G5),color="black") + 
+  #geom_line(aes(y = A11), color="black") + 
+  #geom_line(aes(y = C11), color="black") +
+  #geom_line(aes(y = E11), color="black") + 
+  #geom_line(aes(y = G11), color="black") + 
+  labs(title="EY97 Female Fluor",
+        x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+#ggsave("EY97 FFluor.png")
+
+p <- ggplot(j, aes(x=min)) +  
+  geom_line(aes(y = A7), color="steelblue") + 
+  geom_line(aes(y = A9),color="steelblue") + 
+  geom_line(aes(y = A11), color="steelblue") + 
+  geom_line(aes(y = C7), color="steelblue") +
+  geom_line(aes(y = C9),color="steelblue") + 
+  geom_line(aes(y = C11), color="black") + 
+  geom_line(aes(y = E7),color="steelblue") + 
+  geom_line(aes(y = E9),color="steelblue") + 
+  geom_line(aes(y = E11), color="black") + 
+  geom_line(aes(y = G7),color="steelblue") +
+  geom_line(aes(y = G9),color="steelblue") +
+  geom_line(aes(y = G11),color="black") +
+labs(title="EY97 Male Fluor",
+        x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+#ggsave("EY97 MFluor.png")
+```
+
+```{r}
+
+my_vec <- numeric()
+
+for (col in i) {
+    a <- AUC(min, col, method = c("trapezoid"))
+    my_vec <- c(my_vec, a)
+}
+
+print(my_vec)
+
+df <- data.frame(dose=c("Female","Female","Female","Male","Male","Male","Female","Female","Female","Male","Male","CM","Female","Female","CF","Male","Male","CM","Female","Female","CF","Male", "Male", "CM"),
+    len=c(77080.25,  71770.75,  70633.00, 126308.75, 102554.75, 311993.25,  53594.50,  56092.00, 47591.25,  83018.75, 144771.75,  15937.75,  63695.50,  82306.50,  15530.75, 134559.75, 105135.50,  15974.75,  50828.75, 52188.50,  16539.00, 121776.25, 188875.75,  15512.25))
+
+my_comparisons <- list( c("Female", "CF"), c("Male", "CM"))
+p <- ggplot(df, aes(x=dose, y=len)) +
+geom_bar(stat="summary", 
+           fun=mean,
+           aes(fill=dose)) +
+  geom_point(position = position_jitter(width = 0.2), color = "black")+
+  stat_compare_means(comparisons = my_comparisons)+
+  labs(title="EY97 Lum AUC",
+        x ="Condition", y = "Area Under Curve", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+
+
+#ggsave("EY97 LAUC.png")
+```
+
+```{r}
+my_vec <- numeric()
+
+for (col in j) {
+    a <- AUC(min, col, method = c("trapezoid"))
+    my_vec <- c(my_vec, a)
+}
+
+print(my_vec)
+
+df <- data.frame(dose=c("Female","Female","Female","Male","Male","Male","Female","Female","Female","Male","Male","CM","Female","Female","CF","Male","Male","CM","Female","Female","CF","Male", "Male", "CM"),
+    len=c(684657.2,  707477.0,  806553.8,  521570.5,  653734.5,  634476.0,  789339.5,
+664094.5,  644817.5,  591926.0,  571650.0,  618566.0, 622192.0,  821548.0,  774428.5,
+639286.0,  578985.2,  644290.2,  720279.0,  779099.8, 1463063.2,  681170.0,  694517.8,
+ 760239.0))
+
+my_comparisons <- list( c("Female", "CF"), c("Male", "CM"))
+p <- ggplot(df, aes(x=dose, y=len)) +
+geom_bar(stat="summary", 
+           fun=mean,
+           aes(fill=dose)) +
+  geom_point(position = position_jitter(width = 0.2), color = "black")+
+  stat_compare_means(comparisons = my_comparisons)+
+  labs(title="EY97 Fluor AUC",
+        x ="Condition", y = "Area Under Curve", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+
+
+#ggsave("EY97 FAUC.png")
+```
+
+```{r}
+my_vec1 <- character()
+
+# construct the roc object
+for (col in j) {
+    acorn <- AUC(min, col, method = c("trapezoid"))
+    my_vec1 <- c(my_vec1, acorn)
+}
+print(my_vec1)
+
+
+
+```
+
+
+
+
