@@ -12,13 +12,13 @@ library(tidyverse)
 library(dplyr)
 library(readxl)
 library(ggplot2)
+library(ggpubr)
+library(DescTools)
+library(psych)
 
 df <- read_excel("~/Documents/Experiments/3.10.26 EY96 mCherry.xlsx", 
     sheet = "Sheet1")
-df2 <- read_excel("~/Documents/Experiments/3.10.26 EY96 mCherry.xlsx", 
-    sheet = "Sheet2")
-df3 <- read_excel("~/Documents/Experiments/3.10.26 EY96 mCherry.xlsx", 
-    sheet = "Sheet3")
+
 ```
 
 ```{r}
@@ -165,11 +165,24 @@ for (col in j) {
 
 print(my_vec)
 
+```
+
+```{r}
+
 df <- data.frame(dose=c("Female","Female","Female","Male","Male","Male","Female","Female","Female","Male","Male","CM","Female","Female","CF","Male","Male","CM","Female","Female","CF","Male", "Male", "CM"),
     len=c(14050.75,  13079.50,  11507.00,   9564.50,   9768.00,   8547.00,  12247.00,
 14855.50,  12182.25,   9268.50,   9139.00,   9999.25,  10147.25,  11867.75,   9213.00,
 10767.00,  10101.00,   8056.75,  11571.75,  11063.00,   7936.50,  10378.50,  10804.00,
 7742.25))
+
+df %>% 
+  group_by(dose) %>% 
+  summarise(
+    mean = mean(len, na.rm = TRUE),
+    sd = sd(len, na.rm = TRUE)
+  )
+
+
 
 my_comparisons <- list( c("Female", "CF"), c("Male", "CM"))
 p <- ggplot(df, aes(x=dose, y=len)) +

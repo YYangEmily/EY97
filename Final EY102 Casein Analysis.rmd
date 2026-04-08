@@ -1,0 +1,180 @@
+---
+title: "EY102 Analysis"
+author: "Emily Yang"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(dplyr)
+library(readxl)
+library(ggplot2)
+library(ggpubr)
+library(DescTools)
+
+df <- read_excel("~/Downloads/Boston University/Wunderlich Research/Lum and Fluor Analysis/3.27.26 EY102 Casein.xlsx", 
+    sheet = "Transformed")
+
+```
+
+```{r}
+#separate luminescence and fluorescence 
+newdf<- df %>%
+  group_by(ID) %>%
+  summarize(across(A1:G11, max)) 
+
+newdf1<- newdf %>%
+  slice(seq(from = 1, to = n(), by = 2))
+newdf2 <- newdf %>%
+  slice(seq(from = 2, to = n(), by = 2))
+
+min <-c(0,18.5,37,55.5,74,92.5,111,129.5,148,166.5,185,203.5,222,240.5,259,277.5,296,314.5,333,351.5,370,388.5,407,425.5,444,462.5,481,499.5,518,536.5,555,573.5,592,610.5,629,647.5,666,684.5,703,721.5,740,758.5,777,795.5,814,832.5,851,869.5,888,906.5,925,943.5,962,980.5,999,1017.5) 
+
+i <- cbind(newdf1,min)
+j <- cbind(newdf2,min)
+```
+
+
+```{r Lum}
+colors <- c("Male" = "darkgreen","Female" = "purple","Control Male" = "black", "Control Female" = "black", "Dead" = "red", "Dead Control Male" = "gray","Dead Control Female", "gray")
+
+p <- ggplot(i, aes(x=min)) + 
+  geom_line(aes(y = A1, color="Female")) + 
+  geom_line(aes(y = A3, color="Female")) + 
+  geom_line(aes(y = A7, color="Control Female")) +
+  geom_line(aes(y = C1, color="Female")) + 
+  geom_line(aes(y = C3, color="Female")) + 
+  geom_line(aes(y = C5, color="Female")) + 
+  geom_line(aes(y = C7, color="Control Female")) +
+  geom_line(aes(y = E1, color="Female")) + 
+  geom_line(aes(y = E3, color="Female")) +
+  geom_line(aes(y = E5, color="Female")) + 
+  geom_line(aes(y = E7, color="Dead Control Female")) +
+  geom_line(aes(y = G1, color="Female")) + 
+  geom_line(aes(y = G3, color="Dead")) + 
+  geom_line(aes(y = G5, color="Dead")) + 
+  geom_line(aes(y = G7, color="Control Female")) +
+labs(title="EY102 Female Lum",
+        x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+ggsave("EY102 FLum.png")
+
+p <- ggplot(i, aes(x=min)) +  
+  geom_line(aes(y = A9, color="Male")) + 
+  geom_line(aes(y = A11,  color="Dead Control Male")) + 
+  geom_line(aes(y = C9, color="Dead")) + 
+  geom_line(aes(y = C11,  color="Male")) + 
+  geom_line(aes(y = E9, color="Male")) + 
+  geom_line(aes(y = E11,  color="Dead Control Male")) + 
+  geom_line(aes(y = G9, color="Male")) +
+  geom_line(aes(y = G11, color="Dead Control Male")) +
+labs(title="EY102 Male Lum",
+        x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+
+ggsave("EY102 MLum.png")
+```
+
+```{r Fluor}
+
+p <- ggplot(j, aes(x=min)) + 
+  geom_line(aes(y = A1, color="Female")) + 
+  geom_line(aes(y = A3, color="Female")) + 
+  geom_line(aes(y = A7, color="Control Female")) +
+  geom_line(aes(y = C1, color="Female")) + 
+  geom_line(aes(y = C3, color="Female")) + 
+  geom_line(aes(y = C5, color="Female")) + 
+  geom_line(aes(y = C7, color="Control Female")) +
+  geom_line(aes(y = E1, color="Female")) + 
+  geom_line(aes(y = E3, color="Female")) +
+  geom_line(aes(y = E5, color="Female")) + 
+  geom_line(aes(y = E7, color="Dead Control Female")) +
+  geom_line(aes(y = G1, color="Female")) + 
+  geom_line(aes(y = G3, color="Dead")) + 
+  geom_line(aes(y = G5, color="Dead")) + 
+  geom_line(aes(y = G7, color="Control Female")) + 
+labs(title="EY102 Female Fluor",
+        x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+ggsave("EY102 FFluor.png")
+
+p <- ggplot(j, aes(x=min)) +  
+  geom_line(aes(y = A9, color="Male")) + 
+  geom_line(aes(y = A11,  color="Dead Control Male")) + 
+  geom_line(aes(y = C9, color="Dead")) + 
+  geom_line(aes(y = C11,  color="Male")) + 
+  geom_line(aes(y = E9, color="Male")) + 
+  geom_line(aes(y = E11,  color="Dead Control Male")) + 
+  geom_line(aes(y = G9, color="Male")) +
+  geom_line(aes(y = G11, color="Dead Control Male")) +
+labs(title="EY102 Male Fluor",
+        x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+ggsave("EY102 MFluor.png")
+```
+
+```{r}
+
+my_vec <- numeric()
+
+for (col in i) {
+    a <- AUC(min, col, method = c("trapezoid"))
+    my_vec <- c(my_vec, a)
+}
+
+print(my_vec)
+
+df <- data.frame(dose=c("Female","Female","CF","Male","Male","Female","Female","Female","CF","Male","Male","Female","Female","Female","CF","Male","CM","Female","Female","Female","CF","Male","CM"),
+    len=c(50255.25,24697.50,15900.75,54195.75,95959.50,42929.25,39756.50,38461.50,15031.25,202991.25,45241.7,43336.25,32458.25,35603.25,14605.75,42901.50,14467.00,63038.75,140960.75,75868.50,13782.50,35196.25,14245.00))
+
+my_comparisons <- list( c("Female", "CF"), c("Male", "CM"))
+
+p <- ggplot(df, aes(x=dose, y=len)) +
+geom_bar(stat="summary", 
+           fun=mean,
+           aes(fill=dose)) +
+  geom_point(position = position_jitter(width = 0.2), color = "black")+
+  stat_compare_means(comparisons = my_comparisons)+
+  labs(title="EY102 Lum AUC",
+        x ="Condition", y = "Area Under Curve")
+p
+
+
+ggsave("EY102 LAUC.png")
+```
+
+```{r}
+my_vec <- numeric()
+
+for (col in j) {
+    a <- AUC(min, col, method = c("trapezoid"))
+    my_vec <- c(my_vec, a)
+}
+
+print(my_vec)
+
+df <- data.frame(dose=c("Female","Female","CF","Male","Male","Female","Female","Female","CF","Male","Male","Female","Female","Female","CF","Male","CM","Female","Female","Female","CF","Male","CM"),
+    len=c(983404.5,1282531.0,1279228.8,1278683.0,947616.2,1050032.2,1206477.5,899562.5,864079.5,1132422.0,991803.5,1863727.0,1280486.8,899146.2,846680.2,743237.5,835783.8,1193620.0,1035019.5,1604606.8,1391607.0,933426.8,2068438.8))
+
+my_comparisons <- list( c("Female", "CF"), c("Male", "CM"))
+
+p <- ggplot(df, aes(x=dose, y=len)) +
+geom_bar(stat="summary", 
+           fun=mean,
+           aes(fill=dose)) +
+  geom_point(position = position_jitter(width = 0.2), color = "black")+
+  stat_compare_means(comparisons = my_comparisons)+
+  labs(title="EY102 Fluor AUC",
+        x ="Condition", y = "Area Under Curve")
+p
+
+
+ggsave("EY102 FAUC.png")
+```

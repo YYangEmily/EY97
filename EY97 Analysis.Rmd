@@ -13,6 +13,7 @@ library(dplyr)
 library(readxl)
 library(ggplot2)
 library(ggpubr)
+library(DescTools)
 
 df <- read_excel("~/Documents/Experiments/3.11.26 EY97 GFP.xlsx", 
     sheet = "Sheet1")
@@ -64,7 +65,7 @@ p
 p <- ggplot(i, aes(x=min)) +  
   geom_line(aes(y = A7), color="steelblue") + 
   geom_line(aes(y = A9),color="steelblue") + 
-  geom_line(aes(y = A11), color="steelblue") + 
+  geom_line(aes(y = A11), color="purple") + 
   geom_line(aes(y = C7), color="steelblue") +
   geom_line(aes(y = C9),color="steelblue") + 
   geom_line(aes(y = C11), color="black") + 
@@ -173,6 +174,13 @@ df <- data.frame(dose=c("Female","Female","Female","Male","Male","Male","Female"
 639286.0,  578985.2,  644290.2,  720279.0,  779099.8, 1463063.2,  681170.0,  694517.8,
  760239.0))
 
+df %>% 
+  group_by(dose) %>% 
+  summarise(
+    mean = mean(len, na.rm = TRUE),
+    sd = sd(len, na.rm = TRUE)
+  )
+
 my_comparisons <- list( c("Female", "CF"), c("Male", "CM"))
 p <- ggplot(df, aes(x=dose, y=len)) +
 geom_bar(stat="summary", 
@@ -188,21 +196,3 @@ p
 
 #ggsave("EY97 FAUC.png")
 ```
-
-```{r}
-my_vec1 <- character()
-
-# construct the roc object
-for (col in j) {
-    acorn <- AUC(min, col, method = c("trapezoid"))
-    my_vec1 <- c(my_vec1, acorn)
-}
-print(my_vec1)
-
-
-
-```
-
-
-
-
